@@ -26,3 +26,5 @@ jobs:
         run: make run-tests
       - name: Navidrome Schema Compatibility
         run: make compat-check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
