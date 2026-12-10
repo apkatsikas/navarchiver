@@ -72,7 +72,7 @@ jobs:
         path: dist/releases
 
     - name: Upload release assets
-      uses: softprops/action-gh-release@bf086daee56da7ada83549cda7cd1bdfa0780815 # v3.0.5
+      uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
       with:
         files: dist/releases/**/*
       env:
