@@ -32,24 +32,28 @@ echo "==> Starting navidrome to init DB"
   --musicfolder "$MUSIC_DIR" &
 NAV_PID=$!
 
-# Wait for DB to be created
+# Wait for navidrome to be fully ready (migrations complete)
 DB_PATH="$DATA_DIR/navidrome.db"
-for i in $(seq 1 30); do
-  if [ -f "$DB_PATH" ]; then
-    # Give it a moment to run migrations
-    sleep 2
+echo "==> Waiting for navidrome to be ready"
+for i in $(seq 1 60); do
+  if curl -sf http://localhost:4533/ping >/dev/null 2>&1; then
+    echo "    Ready (${i}s)"
     break
+  fi
+  if ! kill -0 "$NAV_PID" 2>/dev/null; then
+    echo "FAIL: navidrome exited before becoming ready"
+    exit 1
+  fi
+  if [ "$i" -eq 60 ]; then
+    kill "$NAV_PID" 2>/dev/null || true
+    echo "FAIL: timed out waiting for navidrome to be ready"
+    exit 1
   fi
   sleep 1
 done
 
 kill "$NAV_PID" 2>/dev/null || true
 wait "$NAV_PID" 2>/dev/null || true
-
-if [ ! -f "$DB_PATH" ]; then
-  echo "FAIL: navidrome did not create a database"
-  exit 1
-fi
 
 echo "==> Checking schema compatibility"
 FAILED=0
