@@ -8,6 +8,12 @@
       "matchDepNames": ["go"],
       "matchDepTypes": ["golang"],
       "rangeStrategy": "bump"
+    },
+    {
+      "description": "Pin GHA actions to SHAs but only update on version bumps",
+      "matchManagers": ["github-actions"],
+      "pinDigests": true,
+      "digestsEnabled": false
     }
   ]
 }
