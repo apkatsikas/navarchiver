@@ -39,3 +39,8 @@ install-staticcheck:
 
 check-build:
 	go build -o navarchiver -race ./cmd/main.go
+
+compat-check:
+	./scripts/compat-check.sh $(VERSION)
+
+.PHONY: compat-check
