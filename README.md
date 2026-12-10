@@ -28,11 +28,6 @@ Scheduled mode takes 2 positional arguments for:
 - GCS_TIMEOUT_SECONDS - maximum time to allow for a GCS upload before timing out
 - GCS_CREDS_FILE - path to GCS JSON credentials file
 
-For alerting, [discord-alert](https://github.com/apkatsikas/discord-alert) is used. Please see the documentation for this tool and for more info on [creating a bot](https://github.com/apkatsikas/discord-alert?tab=readme-ov-file#creating-a-bot).
-
-- BOT_TOKEN - Discord bot token for alerting on failure of the nightly backup
-- CHANNEL_ID - Discord channel ID for alerting
-
 ### Running scheduled mode
 
 One nice way to run scheduled mode is a Linux cron job.
