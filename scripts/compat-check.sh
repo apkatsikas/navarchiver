@@ -9,7 +9,11 @@ if [ -n "${1:-}" ]; then
   VERSION="$1"
 else
   echo "==> Fetching latest navidrome version"
-  VERSION=$(curl -fsSL "https://api.github.com/repos/navidrome/navidrome/releases/latest" | jq -r '.tag_name | ltrimstr("v")')
+  AUTH_HEADER=()
+  if [ -n "${GITHUB_TOKEN:-}" ]; then
+    AUTH_HEADER=(-H "Authorization: token ${GITHUB_TOKEN}")
+  fi
+  VERSION=$(curl -fsSL "${AUTH_HEADER[@]}" "https://api.github.com/repos/navidrome/navidrome/releases/latest" | jq -r '.tag_name | ltrimstr("v")')
   echo "    Latest: ${VERSION}"
 fi
 TMP_DIR=$(mktemp -d)
