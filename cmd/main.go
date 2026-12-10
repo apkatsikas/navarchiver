@@ -3,7 +3,7 @@ package main
 import (
 	"flag"
 	"fmt"
-	"log"
+	"os"
 
 	"github.com/apkatsikas/archiver/db"
 	"github.com/apkatsikas/archiver/fileutil"
@@ -13,7 +13,6 @@ import (
 	flagutil "github.com/apkatsikas/archiver/util/flag"
 	"github.com/apkatsikas/archiver/zipper"
 
-	"github.com/apkatsikas/discord-alert/alert"
 	_ "github.com/mattn/go-sqlite3"
 )
 
@@ -21,27 +20,19 @@ func main() {
 	fu := flagutil.Get()
 	fu.Setup()
 
+	var err error
 	switch fu.RunMode {
 	case flagutil.RunModeLedger:
-		if err := runLedger(); err != nil {
-			panic(err)
-		}
-		return
+		err = runLedger()
 	case flagutil.RunModeBatch:
-		if err := runBatch(fu); err != nil {
-			panic(err)
-		}
-		return
+		err = runBatch(fu)
+	default:
+		err = performScheduledArchive(fu)
 	}
 
-	err := performScheduledArchive(fu)
 	if err != nil {
-		errMsg := fmt.Sprintf("\nARCHIVER: Failed to perform scheduled archive - %v", err.Error())
-		alertErr := alert.SendAlert(errMsg)
-		if alertErr != nil {
-			log.Printf("Encountered issue trying to send alert %v", alertErr)
-		}
-		panic(err)
+		fmt.Fprintf(os.Stderr, "ARCHIVER: %v\n", err)
+		os.Exit(1)
 	}
 }
 
