@@ -24,3 +24,5 @@ jobs:
         run: make vet
       - name: Test
         run: make run-tests
+      - name: Navidrome Schema Compatibility
+        run: make compat-check
