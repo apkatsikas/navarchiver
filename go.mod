@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	cloud.google.com/go/storage v1.71.1
 	github.com/dustin/go-humanize v1.1.0
-	github.com/mattn/go-sqlite3 v1.14.53
+	github.com/mattn/go-sqlite3 v1.14.54
 	github.com/onsi/ginkgo/v2 v2.36.0
 	github.com/onsi/gomega v1.45.0
 	github.com/stretchr/testify v1.12.1
