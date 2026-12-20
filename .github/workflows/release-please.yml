@@ -1,11 +1,32 @@
-name: Release
+name: Release Please
 
 on:
-  release:
-    types: [published]
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: write
 
 jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        id: release
+        with:
+          release-type: simple
+
+  # Releases created by release-please use GITHUB_TOKEN, which does not trigger
+  # other workflows (e.g. `on: release`). Build and upload here instead, gated
+  # on release_created.
   build:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -13,6 +34,8 @@ jobs:
         goarch: [amd64, arm64]
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ needs.release-please.outputs.tag_name }}
     - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
         go-version-file: ./go.mod
@@ -44,14 +67,15 @@ jobs:
         fi
 
     - name: Compress the binaries
+      env:
+        VERSION: ${{ needs.release-please.outputs.tag_name }}
       run: |
         mkdir -p dist/releases
         archname=${{ matrix.goarch }}
         if [[ "${{ matrix.goos }}" == "darwin" && "${{ matrix.goarch }}" == "amd64" ]]; then
           archname="x86_64"
         fi
-        version=${GITHUB_REF_NAME} # v0.8.1-beta.2, etc.
-        tar -czf "dist/releases/navarchiver-${version}-${{ matrix.goos }}-${archname}.tar.gz" \
+        tar -czf "dist/releases/navarchiver-${VERSION}-${{ matrix.goos }}-${archname}.tar.gz" \
           -C "dist/${{ matrix.goos }}_${{ matrix.goarch }}" ${{ steps.binname.outputs.binary_name }}
 
     - name: Upload build artifact
@@ -62,7 +86,7 @@ jobs:
 
   upload:
     runs-on: ubuntu-latest
-    needs: build
+    needs: [release-please, build]
     permissions:
       contents: write
     steps:
@@ -74,6 +98,7 @@ jobs:
     - name: Upload release assets
       uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
       with:
+        tag_name: ${{ needs.release-please.outputs.tag_name }}
         files: dist/releases/**/*
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
