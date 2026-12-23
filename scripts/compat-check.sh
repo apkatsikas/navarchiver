@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Check navarchiver's required schema against a navidrome version.
+# Run navarchiver's DB code against a DB populated by a real navidrome version.
 # Usage: ./scripts/compat-check.sh [navidrome-version]
 # If no version is specified, uses the latest release.
+# Set COMPAT_PORT to change the port navidrome listens on.
+
+REPO_DIR=$(cd "$(dirname "$0")/.." && pwd)
+PORT="${COMPAT_PORT:-45330}"
 
 if [ -n "${1:-}" ]; then
   VERSION="$1"
@@ -17,7 +21,15 @@ else
   echo "    Latest: ${VERSION}"
 fi
 TMP_DIR=$(mktemp -d)
-trap 'rm -rf "$TMP_DIR"' EXIT
+NAV_PID=""
+cleanup() {
+  if [ -n "$NAV_PID" ]; then
+    kill "$NAV_PID" 2>/dev/null || true
+    wait "$NAV_PID" 2>/dev/null || true
+  fi
+  rm -rf "$TMP_DIR"
+}
+trap cleanup EXIT
 
 ASSET="navidrome_${VERSION}_linux_amd64.tar.gz"
 URL="https://github.com/navidrome/navidrome/releases/download/v${VERSION}/${ASSET}"
@@ -29,9 +41,13 @@ tar -xzf "$TMP_DIR/$ASSET" -C "$TMP_DIR"
 MUSIC_DIR="$TMP_DIR/music"
 DATA_DIR="$TMP_DIR/data"
 mkdir -p "$MUSIC_DIR" "$DATA_DIR"
+cp -r "$REPO_DIR/tests/fixtures/huey lewis - sports" "$REPO_DIR/tests/fixtures/mc5 - back in the usa" "$MUSIC_DIR"
+
+# A non-UTC zone catches timestamps that lose their offset
+export TZ="America/New_York"
 
 echo "==> Starting navidrome to init DB"
-"$TMP_DIR/navidrome" \
+ND_PORT="$PORT" "$TMP_DIR/navidrome" \
   --datafolder "$DATA_DIR" \
   --musicfolder "$MUSIC_DIR" &
 NAV_PID=$!
@@ -40,7 +56,7 @@ NAV_PID=$!
 DB_PATH="$DATA_DIR/navidrome.db"
 echo "==> Waiting for navidrome to be ready"
 for i in $(seq 1 60); do
-  if curl -sf http://localhost:4533/ping >/dev/null 2>&1; then
+  if curl -sf "http://localhost:${PORT}/ping" >/dev/null 2>&1; then
     echo "    Ready (${i}s)"
     break
   fi
@@ -49,7 +65,6 @@ for i in $(seq 1 60); do
     exit 1
   fi
   if [ "$i" -eq 60 ]; then
-    kill "$NAV_PID" 2>/dev/null || true
     echo "FAIL: timed out waiting for navidrome to be ready"
     exit 1
   fi
@@ -58,44 +73,24 @@ done
 
 kill "$NAV_PID" 2>/dev/null || true
 wait "$NAV_PID" 2>/dev/null || true
+NAV_PID=""
 
-echo "==> Checking schema compatibility"
-FAILED=0
+scan() {
+  "$TMP_DIR/navidrome" scan --full --nobanner --datafolder "$DATA_DIR" --musicfolder "$MUSIC_DIR"
+}
 
-# Check that it's SQLite
-FILE_TYPE=$(file "$DB_PATH")
-if [[ "$FILE_TYPE" != *"SQLite"* ]]; then
-  echo "FAIL: database is not SQLite: $FILE_TYPE"
-  exit 1
-fi
-echo "PASS: database is SQLite"
+echo "==> Scanning music"
+scan
 
-# Check media_file table and required columns
-if sqlite3 "$DB_PATH" "SELECT id, path, created_at, updated_at, library_id FROM media_file LIMIT 0;" 2>/dev/null; then
-  echo "PASS: media_file table has all required columns (id, path, created_at, updated_at, library_id)"
-else
-  echo "FAIL: media_file table missing or required columns changed"
-  FAILED=1
-fi
+echo "==> Modifying a file and scanning again"
+# Timestamps are compared in whole seconds
+sleep 2
+touch "$MUSIC_DIR/huey lewis - sports/hue lou.mp3"
+scan
 
-# Check library table and required columns
-if sqlite3 "$DB_PATH" "SELECT id, path FROM library LIMIT 0;" 2>/dev/null; then
-  echo "PASS: library table has all required columns (id, path)"
-else
-  echo "FAIL: library table missing or required columns changed"
-  FAILED=1
-fi
-
-# Check VACUUM INTO works
-BACKUP_PATH="$TMP_DIR/backup.db"
-if sqlite3 "$DB_PATH" "VACUUM main INTO '$BACKUP_PATH';" 2>/dev/null; then
-  echo "PASS: VACUUM INTO works"
-else
-  echo "FAIL: VACUUM INTO not supported"
-  FAILED=1
-fi
-
-if [ "$FAILED" -eq 0 ]; then
+echo "==> Running navarchiver against the navidrome DB"
+cd "$REPO_DIR"
+if NAVIDROME_COMPAT_DB="$DB_PATH" go test -count=1 ./db -ginkgo.focus "Navidrome compatibility" -ginkgo.v; then
   echo ""
   echo "All checks passed for navidrome ${VERSION}"
 else

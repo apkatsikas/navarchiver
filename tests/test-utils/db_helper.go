@@ -50,8 +50,8 @@ func SetupTestDb(name string) (string, error) {
 }
 
 func UpdateMediaFileRecordCreatedAt(dbPath string, timeDiffMinutes int, path string, cutoff time.Time) error {
-	createdAtTime := cutoff.Add(time.Duration(timeDiffMinutes) * time.Minute).Format(dateFormat)
-	statement := fmt.Sprintf("UPDATE media_file SET created_at = '%v' WHERE path LIKE '%%%v%%';", createdAtTime, path)
+	createdAtTime := cutoff.Add(time.Duration(timeDiffMinutes) * time.Minute).UnixMilli()
+	statement := fmt.Sprintf("UPDATE media_file SET created_at = %v WHERE path LIKE '%%%v%%';", createdAtTime, path)
 	cmd := exec.Command(sqliteBinary, dbPath, statement)
 	err := cmd.Run()
 	return err
@@ -59,11 +59,11 @@ func UpdateMediaFileRecordCreatedAt(dbPath string, timeDiffMinutes int, path str
 
 func UpdateMediaFileRecordCreatedAndUpdatedAt(
 	dbPath string, timeDiffMinutesCreatedAt int, timeDiffMinutesUpdatedAt int, path string, cutoff time.Time) error {
-	createdAtTime := cutoff.Add(time.Duration(timeDiffMinutesCreatedAt) * time.Minute).Format(dateFormat)
-	updatedAtTime := cutoff.Add(time.Duration(timeDiffMinutesUpdatedAt) * time.Minute).Format(dateFormat)
+	createdAtTime := cutoff.Add(time.Duration(timeDiffMinutesCreatedAt) * time.Minute).UnixMilli()
+	updatedAtTime := cutoff.Add(time.Duration(timeDiffMinutesUpdatedAt) * time.Minute).UnixMilli()
 
 	statement := fmt.Sprintf(
-		"UPDATE media_file SET created_at = '%v', updated_at = '%v' WHERE path LIKE '%%%v%%';", createdAtTime, updatedAtTime, path)
+		"UPDATE media_file SET created_at = %v, updated_at = %v WHERE path LIKE '%%%v%%';", createdAtTime, updatedAtTime, path)
 	cmd := exec.Command(sqliteBinary, dbPath, statement)
 	err := cmd.Run()
 	return err
