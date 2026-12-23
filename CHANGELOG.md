@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.3.3](https://github.com/apkatsikas/navarchiver/compare/v1.3.2...v1.3.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** update module github.com/onsi/ginkgo/v2 to v2.38.0 ([#30](https://github.com/apkatsikas/navarchiver/issues/30)) ([9c2bdcf](https://github.com/apkatsikas/navarchiver/commit/9c2bdcf7e2984a7a32af787b6e0e5c64319e93c2))
+* **deps:** update module github.com/onsi/gomega to v1.45.1 ([#27](https://github.com/apkatsikas/navarchiver/issues/27)) ([20f899e](https://github.com/apkatsikas/navarchiver/commit/20f899e34629643146c0a54cbb942266ada47d50))
+* **deps:** update module github.com/onsi/gomega to v1.46.0 ([#33](https://github.com/apkatsikas/navarchiver/issues/33)) ([c0d7c33](https://github.com/apkatsikas/navarchiver/commit/c0d7c33c30785e4e992d30b7a62adec1efe7ec91))
+* support navidrome v0.66.0 integer timestamps ([#34](https://github.com/apkatsikas/navarchiver/issues/34)) ([f09d154](https://github.com/apkatsikas/navarchiver/commit/f09d15457dd8711acb92ba72cd87fac36a7195b8))
+
 ## [1.3.2](https://github.com/apkatsikas/navarchiver/compare/v1.3.1...v1.3.2) (2026-12-20)
 
 
