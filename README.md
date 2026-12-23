@@ -6,12 +6,6 @@ It runs in 3 modes:
 - [Ledger](#ledger)
 - [Batch](#batch)
 
-Tested on versions:
-
-- [v0.61.2](https://github.com/navidrome/navidrome/releases/tag/v0.61.2)
-- [v0.54.5](https://github.com/navidrome/navidrome/releases/tag/v0.54.5)
-- [v0.58.0](https://github.com/navidrome/navidrome/releases/tag/v0.58.0)
-
 ## Scheduled
 
 Scheduled mode is designed to be used for archiving the library "moving forward" on a nightly basis. For backfilling, use [batch mode](#batch).
