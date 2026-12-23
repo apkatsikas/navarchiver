@@ -19,7 +19,8 @@ type MusicFoldersRepository struct {
 
 func (pr *MusicFoldersRepository) NewMediaFilesSinceDate(cutoffTime time.Time) ([]MediaFile, error) {
 	statement, err := pr.SqliteHandler.Db().Prepare(
-		"SELECT id, path, created_at, library_id FROM media_file WHERE datetime(created_at) > ?")
+		"SELECT id, path, created_at, library_id FROM media_file WHERE " +
+			utcDatetime("created_at") + " > ?")
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +36,8 @@ func (pr *MusicFoldersRepository) NewMediaFilesSinceDate(cutoffTime time.Time) (
 	for rows.Next() {
 		var mediaFile MediaFile
 		if err := rows.Scan(
-			&mediaFile.Id, &mediaFile.Path, &mediaFile.CreatedAt, &mediaFile.LibraryId); err != nil {
+			&mediaFile.Id, &mediaFile.Path,
+			timestampScanner{&mediaFile.CreatedAt}, &mediaFile.LibraryId); err != nil {
 			return nil, err
 		}
 		all = append(all, mediaFile)
@@ -46,8 +48,8 @@ func (pr *MusicFoldersRepository) NewMediaFilesSinceDate(cutoffTime time.Time) (
 func (mfr *MusicFoldersRepository) UpdatedMediaFilesSinceDate(cutoffTime time.Time) ([]MediaFile, error) {
 	statement, err := mfr.SqliteHandler.Db().Prepare(
 		"SELECT id, path, created_at, updated_at, library_id " +
-			"FROM media_file WHERE datetime(updated_at) > datetime(created_at) " +
-			"AND datetime(updated_at) > ?")
+			"FROM media_file WHERE " + utcDatetime("updated_at") + " > " + utcDatetime("created_at") +
+			" AND " + utcDatetime("updated_at") + " > ?")
 	if err != nil {
 		return nil, err
 	}
@@ -85,8 +87,8 @@ func (mfr *MusicFoldersRepository) mediaFilesFromRows(rows *sql.Rows) ([]MediaFi
 	for rows.Next() {
 		var mediaFile MediaFile
 		if err := rows.Scan(
-			&mediaFile.Id, &mediaFile.Path, &mediaFile.CreatedAt,
-			&mediaFile.UpdatedAt, &mediaFile.LibraryId); err != nil {
+			&mediaFile.Id, &mediaFile.Path, timestampScanner{&mediaFile.CreatedAt},
+			timestampScanner{&mediaFile.UpdatedAt}, &mediaFile.LibraryId); err != nil {
 			return nil, err
 		}
 		all = append(all, mediaFile)

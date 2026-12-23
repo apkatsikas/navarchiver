@@ -69,6 +69,25 @@ func UpdateMediaFileRecordCreatedAndUpdatedAt(
 	return err
 }
 
+// ConvertMediaFileTimestampsToMillis converts media_file to the format Navidrome uses since v0.66.0:
+// nullable INTEGER columns of UTC Unix milliseconds
+func ConvertMediaFileTimestampsToMillis(dbPath string) error {
+	var statements strings.Builder
+	for _, column := range []string{"created_at", "updated_at"} {
+		fmt.Fprintf(&statements,
+			"ALTER TABLE media_file RENAME COLUMN %[1]v TO old_%[1]v;"+
+				"ALTER TABLE media_file ADD COLUMN %[1]v INTEGER;"+
+				"UPDATE media_file SET %[1]v = CAST(strftime('%%s', old_%[1]v) AS INTEGER) * 1000;", column)
+	}
+	return exec.Command(sqliteBinary, dbPath, statements.String()).Run()
+}
+
+func ClearMediaFileTimestamps(dbPath string, path string) error {
+	statement := fmt.Sprintf(
+		"UPDATE media_file SET created_at = NULL, updated_at = NULL WHERE path LIKE '%%%v%%';", path)
+	return exec.Command(sqliteBinary, dbPath, statement).Run()
+}
+
 func UpdateMediaFilePathPrefix(
 	dbPath string, pathPrefix string, path string) error {
 	statement := fmt.Sprintf(
