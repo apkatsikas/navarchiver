@@ -41,6 +41,6 @@ check-build:
 	go build -o navarchiver -race ./cmd/main.go
 
 compat-check:
-	./scripts/compat-check.sh $(VERSION)
+	NAVIDROME_VERSION=$(VERSION) go test -tags compat -count=1 ./db -ginkgo.focus "Navidrome compatibility" -ginkgo.v
 
 .PHONY: compat-check
