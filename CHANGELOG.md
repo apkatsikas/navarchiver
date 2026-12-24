@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.4](https://github.com/apkatsikas/navarchiver/compare/v1.3.3...v1.3.4) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** update module cloud.google.com/go/storage to v1.72.0 ([#35](https://github.com/apkatsikas/navarchiver/issues/35)) ([a256972](https://github.com/apkatsikas/navarchiver/commit/a2569726acb16ead56e2ef214662ba9142ceea68))
+
 ## [1.3.3](https://github.com/apkatsikas/navarchiver/compare/v1.3.2...v1.3.3) (2026-12-23)
 
 
