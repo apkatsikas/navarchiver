@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.3.5](https://github.com/apkatsikas/navarchiver/compare/v1.3.4...v1.3.5) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deps:** update module github.com/onsi/ginkgo/v2 to v2.39.0 ([#39](https://github.com/apkatsikas/navarchiver/issues/39)) ([0805557](https://github.com/apkatsikas/navarchiver/commit/0805557c2a3a3d280779d770120db168f8aec39f))
+* **deps:** update module github.com/onsi/ginkgo/v2 to v2.39.1 ([#44](https://github.com/apkatsikas/navarchiver/issues/44)) ([07fae2a](https://github.com/apkatsikas/navarchiver/commit/07fae2a8f7cba8f5b4c9e08a70d6e1ac8a307676))
+* **deps:** update module github.com/onsi/ginkgo/v2 to v2.40.0 ([#47](https://github.com/apkatsikas/navarchiver/issues/47)) ([61c5329](https://github.com/apkatsikas/navarchiver/commit/61c5329a2668833f4d5ca91aad6053f48f433a20))
+* **deps:** update module github.com/onsi/ginkgo/v2 to v2.40.1 ([#48](https://github.com/apkatsikas/navarchiver/issues/48)) ([5abe8e8](https://github.com/apkatsikas/navarchiver/commit/5abe8e822a7a3532d2ec76f30458bb41025d1d36))
+* **deps:** update module github.com/onsi/ginkgo/v2 to v2.40.2 ([#50](https://github.com/apkatsikas/navarchiver/issues/50)) ([966d6b7](https://github.com/apkatsikas/navarchiver/commit/966d6b7e8ace8f86bc0a66d24d1c47235746f2a1))
+* **deps:** update module github.com/onsi/ginkgo/v2 to v2.40.3 ([#53](https://github.com/apkatsikas/navarchiver/issues/53)) ([7255c0d](https://github.com/apkatsikas/navarchiver/commit/7255c0d469263c56434ad4acb6b62914bce80265))
+* **deps:** update module github.com/onsi/ginkgo/v2 to v2.40.4 ([#55](https://github.com/apkatsikas/navarchiver/issues/55)) ([c15a0f6](https://github.com/apkatsikas/navarchiver/commit/c15a0f67979baabe83eb0832f6d6493af799803d))
+* **deps:** update module github.com/onsi/gomega to v1.47.0 ([#40](https://github.com/apkatsikas/navarchiver/issues/40)) ([12859d6](https://github.com/apkatsikas/navarchiver/commit/12859d64b8ca458a9db5b5198451a7dad4d2bb51))
+* **deps:** update module github.com/onsi/gomega to v1.47.1 ([#45](https://github.com/apkatsikas/navarchiver/issues/45)) ([bbbc862](https://github.com/apkatsikas/navarchiver/commit/bbbc8627df5be6d9812a3d6f3256c4c2fd256411))
+* **deps:** update module github.com/onsi/gomega to v1.47.2 ([#46](https://github.com/apkatsikas/navarchiver/issues/46)) ([9ff7f60](https://github.com/apkatsikas/navarchiver/commit/9ff7f60b4dff2f933c9908008dfeab122c279d05))
+* **deps:** update module github.com/onsi/gomega to v1.47.3 ([#49](https://github.com/apkatsikas/navarchiver/issues/49)) ([0fb664f](https://github.com/apkatsikas/navarchiver/commit/0fb664f24d6f929bb0f3f0b24eac4345f530a9dc))
+* **deps:** update module github.com/onsi/gomega to v1.47.4 ([#51](https://github.com/apkatsikas/navarchiver/issues/51)) ([bfefbcc](https://github.com/apkatsikas/navarchiver/commit/bfefbcc483467d27cd29b35520d23bcef25e58cb))
+* **deps:** update module github.com/onsi/gomega to v1.47.5 ([#54](https://github.com/apkatsikas/navarchiver/issues/54)) ([f609bda](https://github.com/apkatsikas/navarchiver/commit/f609bdaeb057bd322a2d7ede0217b0302b0eba5c))
+
 ## [1.3.4](https://github.com/apkatsikas/navarchiver/compare/v1.3.3...v1.3.4) (2026-12-24)
 
 
