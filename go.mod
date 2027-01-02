@@ -6,7 +6,7 @@ require (
 	cloud.google.com/go/storage v1.72.0
 	github.com/dustin/go-humanize v1.1.0
 	github.com/mattn/go-sqlite3 v1.14.55
-	github.com/onsi/ginkgo/v2 v2.40.3
+	github.com/onsi/ginkgo/v2 v2.40.4
 	github.com/onsi/gomega v1.47.5
 	github.com/stretchr/testify v1.12.1
 )
